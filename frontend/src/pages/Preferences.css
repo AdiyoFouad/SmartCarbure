@@ -1,1 +1,189 @@
-/* Styles du composant Preferences. */
+/* Styles de la page Préférences (F13) : carte blanche arrondie, comme la page Connexion. */
+
+.page-preferences {
+  display: flex;
+  justify-content: center;
+  padding: var(--espace-6) var(--espace-4);
+}
+
+.page-preferences__carte {
+  width: 100%;
+  max-width: 520px;
+  background: var(--couleur-surface);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+  padding: var(--espace-6);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.page-preferences__titre {
+  margin: 0 0 var(--espace-2);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--couleur-texte);
+}
+
+.page-preferences__description {
+  margin: 0 0 var(--espace-5);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--couleur-texte-secondaire);
+}
+
+.page-preferences__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-5);
+}
+
+.page-preferences__champ {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.page-preferences__champ > label:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espace-2);
+  font-weight: 600;
+  color: var(--couleur-texte);
+}
+
+.page-preferences__valeur {
+  font-weight: 700;
+  color: var(--couleur-principale);
+}
+
+/* Liste déroulante avec icône, comme le formulaire de recherche */
+.page-preferences__select {
+  position: relative;
+}
+
+.page-preferences__select > svg {
+  position: absolute;
+  top: 50%;
+  left: 0.7rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--couleur-texte-secondaire);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.page-preferences__select select {
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0 0.65rem 0 2.1rem;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 6px;
+  background: var(--couleur-surface);
+  color: var(--couleur-texte);
+  font: inherit;
+}
+
+.page-preferences__champ input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--couleur-principale);
+  cursor: pointer;
+}
+
+.page-preferences__champ input[type='range']:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.page-preferences__case {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  font-size: 0.92rem;
+  color: var(--couleur-texte-secondaire);
+  cursor: pointer;
+}
+
+.page-preferences__case input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--couleur-principale);
+}
+
+.page-preferences [aria-invalid='true'] {
+  border-color: var(--couleur-erreur);
+}
+
+.page-preferences__erreur-champ {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-2);
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--couleur-erreur-texte);
+}
+
+.page-preferences__erreur-champ svg,
+.page-preferences__alerte svg {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.1rem;
+}
+
+.page-preferences__bouton {
+  align-self: flex-start;
+  min-height: 2.85rem;
+  padding: 0 1.5rem;
+  border: 1px solid var(--couleur-principale-foncee);
+  border-radius: var(--rayon);
+  background: var(--couleur-principale);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-preferences__bouton:hover:not(:disabled) {
+  background: var(--couleur-principale-foncee);
+}
+
+.page-preferences__bouton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.page-preferences__alerte {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-3);
+  margin: 0;
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--rayon);
+  font-size: 0.9rem;
+}
+
+.page-preferences__alerte--succes {
+  background: var(--couleur-principale-claire);
+  border: 1px solid #a3d9b5;
+  color: var(--couleur-principale-foncee);
+}
+
+.page-preferences__alerte--erreur {
+  background: #fdf2f2;
+  border: 1px solid #f8b4b4;
+  color: var(--couleur-erreur-texte);
+}
+
+@media (max-width: 520px) {
+  .page-preferences {
+    padding: var(--espace-4) 0;
+  }
+
+  .page-preferences__carte {
+    padding: var(--espace-5) var(--espace-4);
+  }
+
+  .page-preferences__bouton {
+    align-self: stretch;
+  }
+}
