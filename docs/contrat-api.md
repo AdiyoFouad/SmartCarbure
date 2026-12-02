@@ -607,9 +607,9 @@ Les deux champs sont facultatifs et peuvent valoir `null` (aucune préférence).
 { "carburantPrefere": "GAZOLE", "rayonPrefere": 15 }
 ```
 
-**Erreurs (pour les deux routes) :**
-- 400 si le carburant est inconnu ou si le rayon est hors des limites (1 à 50 km) ;
-- 401 sans jeton valide.
+**Erreurs :**
+- 400 (`PUT` uniquement) si le carburant est inconnu ou si le rayon est hors des limites (1 à 50 km) ;
+- 401 sans jeton valide (les deux routes).
 
 ## Export CSV (F18)
 
@@ -690,7 +690,7 @@ Ces classes appartiennent au package `fr.miage.smartcarbure.dto` (les énumérat
 | `EconomieRequest` | paramètres de `GET /api/economie` (le contrôleur lit les paramètres directement) | vide |
 | `TrajetResponse` | réponse de `GET /api/trajet` | vide |
 | `FavoriDTO` | corps et réponse de `POST /api/favoris` (`idStation`, `dateAjout`) | vide |
-| `PreferencesDTO` | corps et réponse de `/api/preferences` | vide |
+| `PreferencesDTO` | corps et réponse de `/api/preferences` | écrite |
 | `TrajetDTO` | objet `trajet` de la réponse de `GET /api/trajet` | absente |
 | `FavoriStationDTO` | élément de `GET /api/favoris` (station avec `dateAjout`) | absente |
 | `ComparaisonResponse` | réponse de `GET /api/comparer` | écrite |

@@ -63,6 +63,9 @@ class GlobalExceptionHandlerTest {
                        @Min(value = 1, message = "doit être supérieur ou égal à 1") int litres) {
     }
 
+    record CorpsAvecCarburant(Carburant carburant) {
+    }
+
     @RestController
     @RequestMapping("/test")
     static class ControleurDeTest {
@@ -110,6 +113,11 @@ class GlobalExceptionHandlerTest {
 
         @PostMapping("/corps")
         String corps(@Valid @RequestBody CorpsDeTest corps) {
+            return "ok";
+        }
+
+        @PostMapping("/corps-carburant")
+        String corpsCarburant(@RequestBody CorpsAvecCarburant corps) {
             return "ok";
         }
 
@@ -228,6 +236,14 @@ class GlobalExceptionHandlerTest {
     void jsonMalFormeDonne400() throws Exception {
         verifier(post("/test/corps").contentType(MediaType.APPLICATION_JSON).content("{pas du json"),
                 400, "Corps de la requête absent ou JSON mal formé.");
+    }
+
+    @Test
+    void valeurEnumInconnueDansLeCorpsDonne400AvecLesValeursAcceptees() throws Exception {
+        verifier(post("/test/corps-carburant").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"carburant\": \"DIESEL\"}"),
+                400, "Valeur invalide pour le champ carburant : DIESEL. "
+                        + "Valeurs acceptées : GAZOLE, SP95, SP98, E10, E85, GPLC.");
     }
 
     @Test
