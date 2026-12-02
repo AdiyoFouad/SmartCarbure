@@ -19,6 +19,11 @@ describe('Composant BadgeRupture', () => {
     render(<BadgeRupture typeRupture={null} debutRupture={null} />);
     expect(screen.getByText('En rupture')).toBeInTheDocument();
   });
+
+  test('rupture sans type connu mais avec sa date : « En rupture depuis le … » (contrat)', () => {
+    render(<BadgeRupture typeRupture={null} debutRupture="2026-10-26T13:30:47Z" />);
+    expect(screen.getByText('En rupture depuis le 26/10/2026')).toBeInTheDocument();
+  });
 });
 
 describe('Composant BadgeAutomate', () => {

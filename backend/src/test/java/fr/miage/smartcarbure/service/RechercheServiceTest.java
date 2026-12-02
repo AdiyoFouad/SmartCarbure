@@ -3,6 +3,7 @@ package fr.miage.smartcarbure.service;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,6 +87,46 @@ class RechercheServiceTest {
         assertEquals(List.of("moins-chere", "plus-chere", "rupture"),
                 resultats.stream().map(StationDTO::getId).toList());
         assertNull(resultats.getFirst().getDistanceKm());
+    }
+
+    @Test
+    void rechercheParPositionTriPrixPlaceLesRupturesALaFin() {
+        Station ruptureProcheEtPeuChere = station("rupture", 0.01, 0.0, Carburant.GAZOLE, 1.20, false);
+        Station chere = station("chere", 0.02, 0.0, Carburant.GAZOLE, 1.90, true);
+        Station moinsChere = station("moins-chere", 0.05, 0.0, Carburant.GAZOLE, 1.60, true);
+        when(carburantApiClient.rechercherAutour(0.0, 0.0, 10.0))
+                .thenReturn(List.of(ruptureProcheEtPeuChere, chere, moinsChere));
+
+        List<StationDTO> resultats = service.rechercher(critereParPosition(TypeTri.PRIX));
+
+        assertEquals(List.of("moins-chere", "chere", "rupture"),
+                resultats.stream().map(StationDTO::getId).toList());
+        assertFalse(resultats.getLast().getCarburants().getFirst().isDisponible());
+    }
+
+    @Test
+    void triDistanceNeDeplacePasLesRuptures() {
+        Station ruptureProche = station("rupture", 0.01, 0.0, Carburant.GAZOLE, null, false);
+        Station milieu = station("milieu", 0.02, 0.0, Carburant.GAZOLE, 1.90, true);
+        Station lointaine = station("lointaine", 0.05, 0.0, Carburant.GAZOLE, 1.60, true);
+        when(carburantApiClient.rechercherAutour(0.0, 0.0, 10.0))
+                .thenReturn(List.of(lointaine, milieu, ruptureProche));
+
+        List<StationDTO> resultats = service.rechercher(critereParPosition(TypeTri.DISTANCE));
+
+        // Le contrat ne place les ruptures en fin de liste qu'avec le tri PRIX.
+        assertEquals(List.of("rupture", "milieu", "lointaine"),
+                resultats.stream().map(StationDTO::getId).toList());
+    }
+
+    private static CritereRechercheDTO critereParPosition(TypeTri tri) {
+        CritereRechercheDTO critere = new CritereRechercheDTO();
+        critere.setLat(0.0);
+        critere.setLon(0.0);
+        critere.setRayon(10);
+        critere.setCarburant(Carburant.GAZOLE);
+        critere.setTri(tri);
+        return critere;
     }
 
     @Test

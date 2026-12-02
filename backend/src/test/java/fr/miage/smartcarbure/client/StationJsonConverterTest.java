@@ -286,6 +286,38 @@ class StationJsonConverterTest {
         assertEquals(Carburant.GAZOLE, s.getCarburants().get(0).getCarburant());
     }
 
+    /** Rupture avec un dernier prix connu : le prix et sa date sont conservés (F8, prix barré sur la fiche). */
+    @Test
+    void ruptureAvecDernierPrixConnu() {
+        PrixCarburant gazole = carburant(converter.convertir(avecId("{\"gazole_prix\": 1.789, "
+                + "\"gazole_maj\": \"2026-11-02T09:15:00+00:00\", \"gazole_rupture_type\": \"temporaire\", "
+                + "\"gazole_rupture_debut\": \"2026-11-02T10:00:00+00:00\"}")), Carburant.GAZOLE);
+
+        assertFalse(gazole.isDisponible());
+        assertEquals(1.789, gazole.getPrix(), DELTA);
+        assertEquals(LocalDateTime.of(2026, 11, 2, 9, 15), gazole.getDateMaj());
+        assertEquals(TypeRupture.TEMPORAIRE, gazole.getTypeRupture());
+        assertEquals(LocalDateTime.of(2026, 11, 2, 10, 0), gazole.getDebutRupture());
+    }
+
+    /** Rupture sans type connu (début seul, ou type non reconnu) : en rupture, typeRupture null (contrat). */
+    @Test
+    void ruptureSansTypeConnu() {
+        PrixCarburant debutSeul = carburant(converter.convertir(avecId(
+                "{\"sp98_rupture_debut\": \"2026-10-26T14:30:47+00:00\"}")), Carburant.SP98);
+
+        assertFalse(debutSeul.isDisponible());
+        assertNull(debutSeul.getTypeRupture());
+        assertEquals(LocalDateTime.of(2026, 10, 26, 14, 30, 47), debutSeul.getDebutRupture());
+        assertNull(debutSeul.getPrix());
+
+        PrixCarburant typeInconnu = carburant(converter.convertir(avecId(
+                "{\"e85_rupture_type\": \"provisoire\"}")), Carburant.E85);
+
+        assertFalse(typeInconnu.isDisponible());
+        assertNull(typeInconnu.getTypeRupture());
+    }
+
     // 11
     @Test
     void servicesPlusieursOuUnSeul() {

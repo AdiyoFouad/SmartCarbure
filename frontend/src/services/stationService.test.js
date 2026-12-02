@@ -74,6 +74,18 @@ describe('rechercherStations, mode démonstration', () => {
     expect(stations.every((station) => station.ville === 'Rennes')).toBe(true);
     expect(fetch).not.toHaveBeenCalled();
   });
+
+  test('tri PRIX : la station en rupture passe en fin de liste, après les plus chères (F8)', async () => {
+    const { rechercherStations } = await chargerService(true);
+
+    // Autour de Rennes, SP98 : 35000101 (1,889 €), 35510103 (2,029 €), 35200102 (rupture sans prix)
+    const stations = await rechercherStations({
+      latitude: 48.1173, longitude: -1.6778, rayon: 50, carburant: 'SP98', tri: 'PRIX',
+    });
+
+    expect(stations.map((station) => station.id)).toEqual(['35000101', '35510103', '35200102']);
+    expect(stations.at(-1).carburants.find((item) => item.type === 'SP98').disponible).toBe(false);
+  });
 });
 
 describe('obtenirStation, mode réel', () => {
