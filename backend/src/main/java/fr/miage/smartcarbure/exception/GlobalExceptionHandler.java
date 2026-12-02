@@ -32,6 +32,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 /**
  * Transforme les exceptions en réponses HTTP au format du contrat d'API : { "statut": 404, "message": "…" }.
@@ -62,6 +64,7 @@ public class GlobalExceptionHandler {
             "Le service Prix des carburants est temporairement indisponible. Réessayez dans quelques instants.";
     static final String MESSAGE_SAISIE_INVALIDE = "Saisie invalide.";
     static final String MESSAGE_ERREUR_INTERNE = "Erreur interne du serveur.";
+    static final String MESSAGE_CORPS_ILLISIBLE = "Corps de la requête absent ou JSON mal formé.";
 
     // ------------------------------------------------------------------
     // Exceptions métier
@@ -163,9 +166,35 @@ public class GlobalExceptionHandler {
         return erreurClient(HttpStatus.BAD_REQUEST, joindre(erreurs), requete);
     }
 
+    /**
+     * Corps JSON absent ou illisible. Si un champ énuméré reçoit une valeur inconnue
+     * ({ "carburantPrefere": "DIESEL" }), le message cite le champ et les valeurs acceptées.
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErreurDTO> corpsIllisible(HttpMessageNotReadableException ex, HttpServletRequest requete) {
-        return erreurClient(HttpStatus.BAD_REQUEST, "Corps de la requête absent ou JSON mal formé.", requete);
+        String message = messageEnumInvalide(ex);
+        return erreurClient(HttpStatus.BAD_REQUEST,
+                message != null ? message : MESSAGE_CORPS_ILLISIBLE, requete);
+    }
+
+    /** Message « Valeur invalide pour le champ … » si la cause est une valeur d'énumération inconnue, sinon null. */
+    private static String messageEnumInvalide(HttpMessageNotReadableException ex) {
+        for (Throwable cause = ex.getCause(); cause != null; cause = cause.getCause()) {
+            if (cause instanceof InvalidFormatException invalide
+                    && invalide.getTargetType() != null && invalide.getTargetType().isEnum()) {
+                String champ = invalide.getPath().stream()
+                        .map(JacksonException.Reference::getPropertyName)
+                        .filter(nom -> nom != null)
+                        .reduce((premier, dernier) -> dernier)
+                        .orElse("?");
+                String valeurs = Arrays.stream(invalide.getTargetType().getEnumConstants())
+                        .map(constante -> ((Enum<?>) constante).name())
+                        .collect(Collectors.joining(", "));
+                return "Valeur invalide pour le champ " + champ + " : " + invalide.getValue()
+                        + ". Valeurs acceptées : " + valeurs + ".";
+            }
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------
