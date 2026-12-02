@@ -61,4 +61,17 @@ describe('comparerZones', () => {
     expect(resultat.zone1.nombreStationsParCarburant.SP95).toBe(2);
     expect(resultat.zone1.nombreStationsTotal).toBe(4);
   });
+
+  test('les stations en rupture sont exclues de la moyenne et du nombre de stations (F8)', async () => {
+    const { comparerZones } = await chargerService(true);
+
+    // E85 à Rennes : 35700104 à 0,879 € ; 35200102 en rupture (dernier prix 0,899 €) ne compte pas.
+    await expect(comparerZones({
+      type: 'VILLE', zone1: 'Rennes', zone2: 'Nantes', carburant: 'E85',
+    })).resolves.toMatchObject({
+      zone1: { nom: 'Rennes', prixMoyen: 0.879, nombreStations: 1 },
+      zone2: { nom: 'Nantes', prixMoyen: null, nombreStations: 0 },
+      ecart: null,
+    });
+  });
 });

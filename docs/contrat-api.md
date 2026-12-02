@@ -149,7 +149,7 @@ Utilisée dans toutes les réponses qui contiennent des stations (recherche, fic
 | `carburants[].prix` | prix en €/L, ou `null` si le carburant est en rupture sans prix connu |
 | `carburants[].dateMaj` | date de la dernière mise à jour du prix, ou `null` s'il n'y a pas de prix |
 | `carburants[].disponible` | `false` si le carburant est en rupture (F8) |
-| `carburants[].typeRupture` | `TEMPORAIRE`, `DEFINITIVE`, ou `null` si le carburant est disponible |
+| `carburants[].typeRupture` | `TEMPORAIRE`, `DEFINITIVE`, ou `null` si le carburant est disponible, ou si l'API signale une rupture sans type connu (le frontend affiche alors « En rupture ») |
 | `carburants[].debutRupture` | date de début de la rupture, ou `null` |
 | `distanceKm` | toujours présent : distance à la position recherchée, ou au trajet pour `/api/trajet` ; `null` quand il n'a pas de sens (fiche `GET /api/stations/{id}`, favoris `GET /api/favoris`, recherche par ville) |
 
